@@ -10,18 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
-      - name: Install FFmpeg, Xvfb, Unclutter & Playwright Chromium
+      - name: Install FFmpeg, Xvfb, Unclutter & Full Google Chrome
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg xvfb pulseaudio unclutter
-          npx --yes playwright@latest install chromium
-          sudo npx --yes playwright@latest install-deps chromium
+          sudo apt-get install -y ffmpeg xvfb pulseaudio unclutter wget
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+
+          sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+
+          
+
 
       - name: Stream SSE TV Live
         env:
           YT_KEY: ${{ secrets.YOUTUBE_STREAM_KEY }}
         run: |
-          CHROME_BIN=$(find ~/.cache/ms-playwright -name "chrome" -type f | head -n 1)
           pulseaudio -D --exit-idle-time=-1
           pactl load-module module-virtual-sink sink_name=v1
           pactl set-default-sink v1
@@ -34,16 +37,13 @@ jobs:
           DOM="netlify.app"
           PATH_SEG="sse-tv"
           TARGET_URL="https://${SUB}.${DOM}/${PATH_SEG}"
-          $CHROME_BIN \
+          google-chrome \
             --display=:99 \
             --user-data-dir=/tmp/chrome-profile \
             --no-first-run \
             --no-default-browser-check \
-            --disable-fre \
             --no-sandbox \
-            --test-type \
-            --use-gl=angle \
-            --use-angle=swiftshader \
+            --disable-infobars \
             --disable-dev-shm-usage \
             --autoplay-policy=no-user-gesture-required \
             --kiosk \
