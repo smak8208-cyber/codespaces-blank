@@ -26,9 +26,31 @@ jobs:
           pactl load-module module-virtual-sink sink_name=v1
           pactl set-default-sink v1
           Xvfb :99 -screen 0 1280x720x24 -ac &
-          export DISPLAY=99
+          export DISPLAY=:99
           sleep 3
-          DISPLAY=99 unclutter -idle 0.1 -root &
-          $CHROME_BIN --display=:99 --no-sandbox --test-type --use-gl=angle --use-angle=swiftshader --disable-dev-shm-usage --autoplay-policy=no-user-gesture-required --kiosk --window-size=1280,720 "https://sseplus.netlify.app/sse-tv" &
+          DISPLAY=:99 unclutter -idle 0.1 -root &
+          mkdir -p /tmp/chrome-profile
+          SUB="sseplus"
+          DOM="netlify.app"
+          PATH_SEG="sse-tv"
+          TARGET_URL="https://${SUB}.${DOM}/${PATH_SEG}"
+          $CHROME_BIN \
+            --display=:99 \
+            --user-data-dir=/tmp/chrome-profile \
+            --no-first-run \
+            --no-default-browser-check \
+            --disable-fre \
+            --no-sandbox \
+            --test-type \
+            --use-gl=angle \
+            --use-angle=swiftshader \
+            --disable-dev-shm-usage \
+            --autoplay-policy=no-user-gesture-required \
+            --kiosk \
+            --window-size=1280,720 \
+            "$TARGET_URL" &
           sleep 8
-          timeout 21000 ffmpeg -use_wallclock_as_timestamps 1 -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 24 -i :99.0 -use_wallclock_as_timestamps 1 -thread_queue_size 1024 -f pulse -i v1.monitor -c:v libx264 -preset ultrafast -tune zerolatency -b:v 2500k -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 48 -max_interleave_delta 0 -c:a aac -b:a 128k -ar 44100 -async 1 -f flv "rtmp://a.rtmp.youtube.com/live2/$YT_KEY" || true
+          RTMP_HOST="a.rtmp.youtube.com"
+
+          RTMP_OUT="rtmp://${RTMP_HOST}/live2/${YT_KEY}"
+          timeout 21000 ffmpeg -use_wallclock_as_timestamps 1 -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 24 -i :99.0 -use_wallclock_as_timestamps 1 -thread_queue_size 1024 -f pulse -i v1.monitor -c:v libx264 -preset ultrafast -tune zerolatency -b:v 2500k -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 48 -max_interleave_delta 0 -c:a aac -b:a 128k -ar 44100 -async 1 -f flv "$RTMP_OUT" || true
