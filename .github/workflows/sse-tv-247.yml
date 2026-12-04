@@ -51,6 +51,5 @@ jobs:
             "$TARGET_URL" &
           sleep 8
           RTMP_HOST="a.rtmp.youtube.com"
-
           RTMP_OUT="rtmp://${RTMP_HOST}/live2/${YT_KEY}"
-          timeout 21000 ffmpeg -use_wallclock_as_timestamps 1 -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 24 -i :99.0 -use_wallclock_as_timestamps 1 -thread_queue_size 1024 -f pulse -i v1.monitor -c:v libx264 -preset ultrafast -tune zerolatency -b:v 2500k -maxrate 2500k -bufsize 5000k -pix_fmt yuv420p -g 48 -max_interleave_delta 0 -c:a aac -b:a 128k -ar 44100 -async 1 -f flv "$RTMP_OUT" || true
+          timeout 21000 ffmpeg -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 30 -i :99.0 -thread_queue_size 1024 -f pulse -i v1.monitor -c:v libx264 -preset veryfast -b:v 3000k -minrate 3000k -maxrate 3000k -bufsize 6000k -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 -c:a aac -b:a 128k -ar 44100 -f flv "$RTMP_OUT" || true
